@@ -80,10 +80,21 @@ button:focus-visible { outline: 2px solid #fca5a5; outline-offset: 4px; }
   button:active { scale: .96; }
   button:hover { background-color: #993334; }
 }
+
+.card { min-width:0; overflow-wrap:anywhere; }
+.dot { flex-shrink:0; }
+.uptime { height:4px; margin:-4px 0 20px; background:#2b2d30; border-radius:4px; overflow:hidden; }
+.uptime span { display:block; height:100%; background:linear-gradient(90deg,#6193cc,#89d5f2); }
+@keyframes reveal-uptime { from { scale:0 1; } }
+@media (prefers-reduced-motion:no-preference) {
+  .uptime span { transform-origin:left; animation:reveal-uptime .55s cubic-bezier(.15,.78,.23,1); }
+  .card { transition:border-color .2s; }
+  .card:hover { border-color:#586883; }
+}
 </style></head>
 <body><main class="wrap"><div class="eyebrow">YukiShinobi / live infrastructure</div><h1>Server Status Hub</h1><p class="sub">A lightweight monitor I can point at game servers, proxies or any TCP service. It tracks availability, latency and a rolling uptime window without needing a heavy monitoring stack.</p><div id="grid" class="grid"></div><button onclick="load()">Refresh now</button></main>
 <script>
-async function load(){var data=await fetch('/api/status').then(function(r){return r.json()});document.getElementById('grid').innerHTML=data.map(function(s){return '<section class="card"><div class="top"><strong>'+s.name+'</strong><span class="dot '+(s.online?'on':'off')+'"></span></div><div class="metric">'+(s.online?'ONLINE':'OFFLINE')+'</div><p>'+(s.latencyMs==null?'—':s.latencyMs)+' ms latency</p><p>'+s.uptimePercent+'% observed uptime</p><div class="muted">'+s.host+':'+s.port+'<br>'+(s.checkedAt||'waiting for first check')+'</div></section>'}).join('')}
+async function load(){var data=await fetch('/api/status').then(function(r){return r.json()});document.getElementById('grid').innerHTML=data.map(function(s){return '<section class="card"><div class="top"><strong>'+s.name+'</strong><span class="dot '+(s.online?'on':'off')+'"></span></div><div class="metric">'+(s.online?'ONLINE':'OFFLINE')+'</div><p>'+(s.latencyMs==null?'—':s.latencyMs)+' ms latency</p><p>'+s.uptimePercent+'% observed uptime</p><div class="uptime" aria-hidden="true"><span style="width:'+s.uptimePercent+'%"></span></div><div class="muted">'+s.host+':'+s.port+'<br>'+(s.checkedAt||'waiting for first check')+'</div></section>'}).join('')}
 load();setInterval(load,15000);
 </script></body></html>`;
 }
