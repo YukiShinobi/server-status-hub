@@ -68,7 +68,19 @@ function dashboardHtml() {
   return `<!doctype html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Server Status Hub</title>
 <style>
-:root{color-scheme:dark;font-family:Inter,system-ui,sans-serif;background:#08090b;color:#f4f4f5}body{margin:0;min-height:100vh;background:radial-gradient(circle at top right,#281217 0,transparent 34%),#08090b}.wrap{max-width:1050px;margin:auto;padding:52px 22px}.eyebrow{color:#a1a1aa;letter-spacing:.16em;text-transform:uppercase;font-size:.75rem}h1{font-size:clamp(2.2rem,7vw,5rem);margin:.3rem 0 1rem;letter-spacing:-.05em}.sub{color:#a1a1aa;max-width:650px;line-height:1.7}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-top:34px}.card{background:#111317;border:1px solid #27272a;border-radius:18px;padding:20px;box-shadow:0 18px 60px #0007}.top{display:flex;justify-content:space-between;align-items:center}.dot{width:10px;height:10px;border-radius:50%}.on{background:#22c55e;box-shadow:0 0 16px #22c55e}.off{background:#7f1d1d;box-shadow:0 0 16px #7f1d1d}.metric{font-size:1.7rem;font-weight:700;margin-top:18px}.muted{color:#71717a;font-size:.85rem}button{margin-top:24px;background:#7a1f1f;color:white;border:0;padding:12px 16px;border-radius:10px;cursor:pointer}</style></head>
+:root{color-scheme:dark;font-family:Inter,system-ui,sans-serif;background:#08090b;color:#f4f4f5}body{margin:0;min-height:100vh;background:radial-gradient(circle at top right,#281217 0,transparent 34%),#08090b}.wrap{max-width:1050px;margin:auto;padding:52px 22px}.eyebrow{color:#a1a1aa;letter-spacing:.16em;text-transform:uppercase;font-size:.75rem}h1{font-size:clamp(2.2rem,7vw,5rem);margin:.3rem 0 1rem;letter-spacing:-.05em}.sub{color:#a1a1aa;max-width:650px;line-height:1.7}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-top:34px}.card{background:#111317;border:1px solid #27272a;border-radius:18px;padding:20px;box-shadow:0 18px 60px #0007}.top{display:flex;justify-content:space-between;align-items:center}.dot{width:10px;height:10px;border-radius:50%}.on{background:#22c55e;box-shadow:0 0 16px #22c55e}.off{background:#7f1d1d;box-shadow:0 0 16px #7f1d1d}.metric{font-size:1.7rem;font-weight:700;margin-top:18px}.muted{color:#71717a;font-size:.85rem}button{margin-top:24px;background:#7a1f1f;color:white;border:0;padding:12px 16px;border-radius:10px;cursor:pointer}
+@keyframes panel-rise { from { opacity: .35; translate: 0 8px; } }
+
+button:focus-visible { outline: 2px solid #fca5a5; outline-offset: 4px; }
+@keyframes status-beacon { from { outline: 1px solid currentColor; outline-offset: 0; } to { outline: 1px solid transparent; outline-offset: 8px; } }
+@media (prefers-reduced-motion: no-preference) {
+  h1, .sub { animation: panel-rise .4s ease-out backwards; }
+  .dot.on { color: #22c55e; animation: status-beacon .82s ease-out; }
+  button { transition: scale .18s, background-color .22s; }
+  button:active { scale: .96; }
+  button:hover { background-color: #993334; }
+}
+</style></head>
 <body><main class="wrap"><div class="eyebrow">YukiShinobi / live infrastructure</div><h1>Server Status Hub</h1><p class="sub">A lightweight monitor I can point at game servers, proxies or any TCP service. It tracks availability, latency and a rolling uptime window without needing a heavy monitoring stack.</p><div id="grid" class="grid"></div><button onclick="load()">Refresh now</button></main>
 <script>
 async function load(){var data=await fetch('/api/status').then(function(r){return r.json()});document.getElementById('grid').innerHTML=data.map(function(s){return '<section class="card"><div class="top"><strong>'+s.name+'</strong><span class="dot '+(s.online?'on':'off')+'"></span></div><div class="metric">'+(s.online?'ONLINE':'OFFLINE')+'</div><p>'+(s.latencyMs==null?'—':s.latencyMs)+' ms latency</p><p>'+s.uptimePercent+'% observed uptime</p><div class="muted">'+s.host+':'+s.port+'<br>'+(s.checkedAt||'waiting for first check')+'</div></section>'}).join('')}
