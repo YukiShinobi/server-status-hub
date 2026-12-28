@@ -56,7 +56,7 @@ Requires Node 20+. No runtime dependencies.
 
 ## Why I built it
 
-Sometimes I do not need a full monitoring stack. I just need to know whether a game service is alive, whether latency is getting ugly, and how reliable it has been across the recent check window.
+Sometimes I do not need a full monitoring stack. I just need to know whether a game service is alive, whether latency is getting ugly, and how reliable its sampled connections have been since the process started.
 
 ## Next
 
@@ -66,9 +66,8 @@ Sometimes I do not need a full monitoring stack. I just need to know whether a g
 
 <div align="center"><sub>YukiShinobi // visibility before guesswork.</sub></div>
 
+## Verify probe behaviour locally
 
-## Scope and maintenance — October 2026
+Run `npm test`. A disposable loopback TCP listener reports online with latency; a closed local port reports offline and null latency. The test closes the live listener and observes uptime change from 100% to 50% after two attempts. No game servers or external hosts are contacted. One integration test passed locally (Node 24).
 
-A monitoring/probe tool. Treat displayed uptime as observed sample data, not a contractual service-level guarantee. Validate the target inventory and probe permissions.
-
-These repositories document individual experiments or products. A README describes the codebase but is not a claim of independently verified production availability. For current flagship work see [Project Creation](https://github.com/YukiShinobi/project-creation), [Veyra](https://github.com/YukiShinobi/YukiShinobi-veyra), and [Simply Management](https://github.com/YukiShinobi/SIMPLYMANAGEMENT-WEBSITE).
+History contains the latest 60 checks; uptime percentage is successes divided by all attempts since process start, not a rolling 60-check percentage. TCP reachability does not establish Minecraft protocol health. Use only authorized targets.
